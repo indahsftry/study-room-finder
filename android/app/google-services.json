@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "112302273670",
+    "project_id": "study-room-finder-54021",
+    "storage_bucket": "study-room-finder-54021.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:112302273670:android:f4eb164b7ac4dae6f5cd07",
+        "android_client_info": {
+          "package_name": "com.example.studyroom_finder"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAfM_2NCDnjNe3RRYpk6jD3BvuGmxPOplU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
