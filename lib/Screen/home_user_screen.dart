@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:studyroom_finder/Screen/detail_screen.dart';
+import 'package:studyroom_finder/Screen/favorite_screen.dart';
+import 'package:studyroom_finder/Screen/profile_screen.dart';
 
 class HomeUserScreen extends StatefulWidget {
   const HomeUserScreen({super.key});
@@ -15,6 +17,9 @@ class HomeUserScreen extends StatefulWidget {
 class _HomeUserScreenState
     extends State<HomeUserScreen> {
 
+  String searchText = '';
+  int currentIndex = 0;
+
   @override
   Widget build(BuildContext context) {
 
@@ -22,34 +27,117 @@ class _HomeUserScreenState
       backgroundColor:
       const Color(0xFFF8F9FA),
 
+      bottomNavigationBar:
+      BottomNavigationBar(
+        currentIndex:
+        currentIndex,
+
+        selectedItemColor:
+        const Color(
+            0xFF439435),
+
+        onTap:
+            (index) {
+
+          if (index == 1) {
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const FavoriteScreen(),
+              ),
+            );
+
+          } else if (index ==
+              2) {
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const ProfileScreen(),
+              ),
+            );
+          }
+        },
+
+        items: const [
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.home),
+            label:
+            'Home',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.favorite),
+            label:
+            'Favorite',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.person),
+            label:
+            'Profile',
+          ),
+        ],
+      ),
+
       body: Column(
         children: [
 
+          // HEADER
           Container(
             padding:
             const EdgeInsets.only(
               top: 60,
               left: 20,
               right: 20,
-              bottom: 20,
+              bottom: 25,
             ),
-            width: double.infinity,
-            color:
-            const Color(0xFF439435),
 
-            child: const Column(
+            width:
+            double.infinity,
+
+            decoration:
+            const BoxDecoration(
+              color:
+              Color(0xFF439435),
+              borderRadius:
+              BorderRadius.only(
+                bottomLeft:
+                Radius.circular(
+                    30),
+                bottomRight:
+                Radius.circular(
+                    30),
+              ),
+            ),
+
+            child: Column(
               crossAxisAlignment:
               CrossAxisAlignment.start,
               children: [
 
-                Row(
+                const Row(
                   children: [
+
                     Icon(
                       Icons.location_on,
                       color:
                       Colors.white,
                     ),
-                    SizedBox(width: 5),
+
+                    SizedBox(
+                        width:
+                        5),
+
                     Text(
                       'Padang',
                       style:
@@ -61,25 +149,73 @@ class _HomeUserScreenState
                   ],
                 ),
 
-                SizedBox(
-                    height: 20),
+                const SizedBox(
+                    height:
+                    20),
 
-                Text(
+                const Text(
                   'Hi User 👋',
                   style: TextStyle(
                     color:
                     Colors.white,
-                    fontSize: 22,
+                    fontSize:
+                    24,
                     fontWeight:
                     FontWeight.bold,
                   ),
                 ),
 
-                Text(
+                const SizedBox(
+                    height:
+                    4),
+
+                const Text(
                   'Temukan tempat belajar terbaik',
                   style: TextStyle(
                     color:
                     Colors.white70,
+                  ),
+                ),
+
+                const SizedBox(
+                    height:
+                    20),
+
+                TextField(
+                  onChanged:
+                      (value) {
+
+                    setState(() {
+
+                      searchText =
+                          value
+                              .toLowerCase();
+                    });
+                  },
+
+                  decoration:
+                  InputDecoration(
+                    hintText:
+                    'Cari tempat...',
+                    prefixIcon:
+                    const Icon(
+                      Icons.search,
+                    ),
+
+                    filled:
+                    true,
+
+                    fillColor:
+                    Colors.white,
+
+                    border:
+                    OutlineInputBorder(
+                      borderRadius:
+                      BorderRadius.circular(
+                          18),
+                      borderSide:
+                      BorderSide.none,
+                    ),
                   ),
                 ),
               ],
@@ -130,13 +266,41 @@ class _HomeUserScreenState
                 }
 
                 final places =
-                    snapshot
-                        .data!.docs;
+                snapshot
+                    .data!.docs
+                    .where((doc) {
+
+                  final title =
+                  doc['title']
+                      .toString()
+                      .toLowerCase();
+
+                  final location =
+                  doc['location']
+                      .toString()
+                      .toLowerCase();
+
+                  return title.contains(
+                      searchText) ||
+                      location.contains(
+                          searchText);
+                }).toList();
+
+                if (places
+                    .isEmpty) {
+
+                  return const Center(
+                    child: Text(
+                      'Tempat tidak ditemukan',
+                    ),
+                  );
+                }
 
                 return ListView.builder(
                   padding:
                   const EdgeInsets.all(
                       20),
+
                   itemCount:
                   places.length,
 
@@ -187,90 +351,209 @@ class _HomeUserScreenState
                         margin:
                         const EdgeInsets.only(
                             bottom:
-                            15),
-
-                        padding:
-                        const EdgeInsets.all(
-                            12),
+                            18),
 
                         decoration:
                         BoxDecoration(
                           color:
                           Colors.white,
+
                           borderRadius:
                           BorderRadius.circular(
-                              20),
-                        ),
+                              24),
 
-                        child: Row(
-                          children: [
+                          boxShadow: [
 
-                            ClipRRect(
-                              borderRadius:
-                              BorderRadius.circular(
-                                  15),
-                              child:
-                              image.startsWith(
-                                  'assets/')
-                                  ? Image.asset(
-                                image,
-                                width:
-                                90,
-                                height:
-                                90,
-                                fit:
-                                BoxFit.cover,
-                              )
-                                  : Image.memory(
-                                base64Decode(
-                                    image),
-                                width:
-                                90,
-                                height:
-                                90,
-                                fit:
-                                BoxFit.cover,
-                              ),
-                            ),
+                            BoxShadow(
+                              color:
+                              Colors.black
+                                  .withOpacity(
+                                  0.06),
 
-                            const SizedBox(
-                                width:
-                                15),
+                              blurRadius:
+                              15,
 
-                            Expanded(
-                              child:
-                              Column(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                                children: [
-
-                                  Text(
-                                    place['title'],
-                                    style:
-                                    const TextStyle(
-                                      fontWeight:
-                                      FontWeight.bold,
-                                      fontSize:
-                                      18,
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                      height:
-                                      6),
-
-                                  Text(
-                                    place['location'],
-                                    style:
-                                    const TextStyle(
-                                      color:
-                                      Colors.grey,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              offset:
+                              const Offset(
+                                  0,
+                                  6),
                             ),
                           ],
+                        ),
+
+                        child:
+                        Padding(
+                          padding:
+                          const EdgeInsets.all(
+                              14),
+
+                          child:
+                          Row(
+                            children: [
+
+                              ClipRRect(
+                                borderRadius:
+                                BorderRadius.circular(
+                                    18),
+
+                                child:
+                                image.startsWith(
+                                    'assets/')
+                                    ? Image.asset(
+                                  image,
+                                  width:
+                                  95,
+                                  height:
+                                  95,
+                                  fit:
+                                  BoxFit.cover,
+                                )
+                                    : Image.memory(
+                                  base64Decode(
+                                      image),
+                                  width:
+                                  95,
+                                  height:
+                                  95,
+                                  fit:
+                                  BoxFit.cover,
+                                ),
+                              ),
+
+                              const SizedBox(
+                                  width:
+                                  16),
+
+                              Expanded(
+                                child:
+                                Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+
+                                  children: [
+
+                                    Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+
+                                      children: [
+
+                                        Expanded(
+                                          child:
+                                          Text(
+                                            place['title'],
+                                            style:
+                                            const TextStyle(
+                                              fontWeight:
+                                              FontWeight.bold,
+                                              fontSize:
+                                              18,
+                                            ),
+                                          ),
+                                        ),
+
+                                        Container(
+                                          padding:
+                                          const EdgeInsets.symmetric(
+                                            horizontal:
+                                            10,
+                                            vertical:
+                                            5,
+                                          ),
+
+                                          decoration:
+                                          BoxDecoration(
+                                            color:
+                                            Colors.orange
+                                                .withOpacity(
+                                                0.15),
+
+                                            borderRadius:
+                                            BorderRadius.circular(
+                                                20),
+                                          ),
+
+                                          child:
+                                          Row(
+                                            children: [
+
+                                              const Icon(
+                                                Icons.star,
+                                                color:
+                                                Colors.orange,
+                                                size:
+                                                16,
+                                              ),
+
+                                              const SizedBox(
+                                                  width:
+                                                  4),
+
+                                              Text(
+                                                place['rating']
+                                                    .toString(),
+
+                                                style:
+                                                const TextStyle(
+                                                  color:
+                                                  Colors.orange,
+                                                  fontWeight:
+                                                  FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    const SizedBox(
+                                        height:
+                                        10),
+
+                                    Row(
+                                      children: [
+
+                                        const Icon(
+                                          Icons.location_on,
+                                          size:
+                                          18,
+                                          color:
+                                          Colors.grey,
+                                        ),
+
+                                        const SizedBox(
+                                            width:
+                                            5),
+
+                                        Expanded(
+                                          child:
+                                          Text(
+                                            place['location'],
+
+                                            maxLines:
+                                            2,
+
+                                            overflow:
+                                            TextOverflow
+                                                .ellipsis,
+
+                                            style:
+                                            const TextStyle(
+                                              color:
+                                              Colors.grey,
+                                              fontSize:
+                                              14,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

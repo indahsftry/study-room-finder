@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:studyroom_finder/Screen/home_owner_screen.dart';
+import 'package:studyroom_finder/Screen/owner_profile_screen.dart';
 
 class AddPlaceScreen extends StatefulWidget {
   const AddPlaceScreen({super.key});
@@ -17,6 +19,8 @@ class AddPlaceScreen extends StatefulWidget {
 
 class _AddPlaceScreenState
     extends State<AddPlaceScreen> {
+
+  int currentIndex = 1;
 
   final nameController =
   TextEditingController();
@@ -39,17 +43,20 @@ class _AddPlaceScreenState
 
   String status = 'open';
 
-  List<String> customFacilities = [];
+  List<String> customFacilities =
+  [];
 
   XFile? selectedImage;
 
   Future<void> pickImage() async {
 
-    final picker = ImagePicker();
+    final picker =
+    ImagePicker();
 
     final pickedFile =
     await picker.pickImage(
-      source: ImageSource.gallery,
+      source:
+      ImageSource.gallery,
       imageQuality: 60,
     );
 
@@ -62,10 +69,12 @@ class _AddPlaceScreenState
     }
   }
 
-  Future<String?> convertImageToBase64()
+  Future<String?>
+  convertImageToBase64()
   async {
 
-    if (selectedImage == null) {
+    if (selectedImage ==
+        null) {
       return null;
     }
 
@@ -75,16 +84,18 @@ class _AddPlaceScreenState
       await selectedImage!
           .readAsBytes();
 
-      return base64Encode(bytes);
+      return base64Encode(
+          bytes);
 
     } else {
 
       final bytes =
       await File(
-          selectedImage!.path)
-          .readAsBytes();
+        selectedImage!.path,
+      ).readAsBytes();
 
-      return base64Encode(bytes);
+      return base64Encode(
+          bytes);
     }
   }
 
@@ -100,20 +111,85 @@ class _AddPlaceScreenState
     setState(() {
 
       customFacilities.add(
-        facilityController.text
+        facilityController
+            .text
             .trim(),
       );
 
-      facilityController.clear();
+      facilityController
+          .clear();
     });
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+      BuildContext context) {
 
     return Scaffold(
       backgroundColor:
       Colors.white,
+
+      bottomNavigationBar:
+      BottomNavigationBar(
+        currentIndex:
+        currentIndex,
+
+        selectedItemColor:
+        const Color(
+            0xFF439435),
+
+        onTap:
+            (index) {
+
+          if (index == 0) {
+
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const HomeOwnerScreen(),
+              ),
+            );
+
+          } else if (index ==
+              2) {
+
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const OwnerProfileScreen(),
+              ),
+            );
+          }
+        },
+
+        items: const [
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.home),
+            label:
+            'Home',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.add_box),
+            label:
+            'Add',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.person),
+            label:
+            'Profile',
+          ),
+        ],
+      ),
 
       appBar: AppBar(
         backgroundColor:
@@ -131,7 +207,8 @@ class _AddPlaceScreenState
       body:
       SingleChildScrollView(
         padding:
-        const EdgeInsets.all(25),
+        const EdgeInsets.all(
+            25),
 
         child: Column(
           crossAxisAlignment:
@@ -151,15 +228,18 @@ class _AddPlaceScreenState
                 height: 10),
 
             GestureDetector(
-              onTap: pickImage,
+              onTap:
+              pickImage,
               child: Container(
-                height: 180,
+                height:
+                180,
                 width:
                 double.infinity,
                 decoration:
                 BoxDecoration(
                   color:
-                  Colors.green[50],
+                  Colors.green[
+                  50],
                   borderRadius:
                   BorderRadius.circular(
                       15),
@@ -170,15 +250,15 @@ class _AddPlaceScreenState
                     null
                     ? const Column(
                   mainAxisAlignment:
-                  MainAxisAlignment
-                      .center,
+                  MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.image_outlined,
                       size: 50,
                     ),
                     SizedBox(
-                        height: 10),
+                        height:
+                        10),
                     Text(
                         'Upload Foto'),
                   ],
@@ -191,14 +271,16 @@ class _AddPlaceScreenState
                       ? Image.network(
                     selectedImage!
                         .path,
-                    fit: BoxFit.cover,
+                    fit:
+                    BoxFit.cover,
                   )
                       : Image.file(
                     File(
                       selectedImage!
                           .path,
                     ),
-                    fit: BoxFit.cover,
+                    fit:
+                    BoxFit.cover,
                   ),
                 ),
               ),
@@ -245,36 +327,29 @@ class _AddPlaceScreenState
                 "Status Tempat"),
 
             DropdownButtonFormField(
-              value: status,
+              value:
+              status,
               items: const [
                 DropdownMenuItem(
-                  value: 'open',
-                  child: Text('Open'),
+                  value:
+                  'open',
+                  child:
+                  Text('Open'),
                 ),
                 DropdownMenuItem(
-                  value: 'close',
-                  child: Text('Close'),
+                  value:
+                  'close',
+                  child:
+                  Text('Close'),
                 ),
               ],
-              onChanged: (v) {
+              onChanged:
+                  (v) {
                 setState(() {
-                  status = v!;
+                  status =
+                  v!;
                 });
               },
-              decoration:
-              InputDecoration(
-                filled: true,
-                fillColor:
-                Colors.grey[100],
-                border:
-                OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(
-                      12),
-                  borderSide:
-                  BorderSide.none,
-                ),
-              ),
             ),
 
             const SizedBox(
@@ -317,7 +392,8 @@ class _AddPlaceScreenState
                   onSelected:
                       (v) {
                     setState(() {
-                      wifi = v;
+                      wifi =
+                          v;
                     });
                   },
                 ),
@@ -331,7 +407,8 @@ class _AddPlaceScreenState
                   onSelected:
                       (v) {
                     setState(() {
-                      colokan = v;
+                      colokan =
+                          v;
                     });
                   },
                 ),
@@ -345,14 +422,16 @@ class _AddPlaceScreenState
                   onSelected:
                       (v) {
                     setState(() {
-                      ac = v;
+                      ac =
+                          v;
                     });
                   },
                 ),
 
                 ...customFacilities.map(
                       (e) => Chip(
-                    label: Text(e),
+                    label:
+                    Text(e),
                   ),
                 ),
               ],
@@ -374,17 +453,20 @@ class _AddPlaceScreenState
                 ),
 
                 const SizedBox(
-                    width: 10),
+                    width:
+                    10),
 
                 ElevatedButton(
                   onPressed:
                   addCustomFacility,
+
                   style:
                   ElevatedButton.styleFrom(
                     backgroundColor:
                     const Color(
                         0xFF439435),
                   ),
+
                   child:
                   const Icon(
                     Icons.add,
@@ -406,9 +488,7 @@ class _AddPlaceScreenState
                 await convertImageToBase64();
 
                 final user =
-                    FirebaseAuth
-                        .instance
-                        .currentUser;
+                    FirebaseAuth.instance.currentUser;
 
                 List<String>
                 facilities = [
@@ -419,7 +499,6 @@ class _AddPlaceScreenState
                     'Colokan',
                   if (ac)
                     'AC',
-
                   ...customFacilities,
                 ];
 
@@ -431,42 +510,31 @@ class _AddPlaceScreenState
 
                   'title':
                   nameController.text.trim(),
-
                   'location':
                   locationController.text.trim(),
-
                   'description':
                   descController.text.trim(),
-
                   'rating':
                   '4.5',
-
                   'image':
                   imageBase64 ??
                       'assets/images/login_header.png',
-
                   'favorite':
                   false,
-
                   'ownerId':
                   user?.uid,
-
                   'ownerEmail':
                   user?.email,
-
                   'facilities':
                   facilities,
-
                   'status':
                   status,
-
                   'kursi':
                   int.tryParse(
-                      kursiController.text) ?? 0,
-
+                      kursiController.text) ??
+                      0,
                   'approvalStatus':
                   'pending',
-
                   'createdAt':
                   Timestamp.now(),
                 });
@@ -475,18 +543,25 @@ class _AddPlaceScreenState
                     context)
                     .showSnackBar(
                   const SnackBar(
-                    content: Text(
+                    content:
+                    Text(
                       'Tempat berhasil ditambahkan & menunggu approval admin',
                     ),
                   ),
                 );
 
-                Navigator.pop(context);
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) =>
+                    const HomeOwnerScreen(),
+                  ),
+                );
               },
 
               style:
-              ElevatedButton
-                  .styleFrom(
+              ElevatedButton.styleFrom(
                 backgroundColor:
                 const Color(
                     0xFF439435),
@@ -546,7 +621,8 @@ class _AddPlaceScreenState
       InputDecoration(
         hintText:
         hint,
-        filled: true,
+        filled:
+        true,
         fillColor:
         Colors.grey[100],
         border:

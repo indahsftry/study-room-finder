@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class EditPlaceScreen extends StatefulWidget {
+
   final String docId;
-  final String status;
-  final int kursi;
+  final Map<String, dynamic> place;
 
   const EditPlaceScreen({
     super.key,
     required this.docId,
-    required this.status,
-    required this.kursi,
+    required this.place,
   });
 
   @override
@@ -21,100 +20,189 @@ class EditPlaceScreen extends StatefulWidget {
 class _EditPlaceScreenState
     extends State<EditPlaceScreen> {
 
-  late TextEditingController kursiController;
+  late TextEditingController
+  nameController;
+
+  late TextEditingController
+  locationController;
+
+  late TextEditingController
+  descController;
+
+  late TextEditingController
+  kursiController;
+
   late String status;
 
   @override
   void initState() {
     super.initState();
 
-    status = widget.status;
+    nameController =
+        TextEditingController(
+          text:
+          widget.place['title'],
+        );
+
+    locationController =
+        TextEditingController(
+          text:
+          widget.place['location'],
+        );
+
+    descController =
+        TextEditingController(
+          text:
+          widget.place['description'],
+        );
 
     kursiController =
         TextEditingController(
           text:
-          widget.kursi.toString(),
+          widget.place['kursi']
+              .toString(),
         );
+
+    status =
+    widget.place['status'];
   }
 
-  Future<void> updatePlace() async {
+  Future<void> updatePlace()
+  async {
 
     await FirebaseFirestore
         .instance
-        .collection('places')
-        .doc(widget.docId)
+        .collection(
+        'places')
+        .doc(
+        widget.docId)
         .update({
 
-      'status': status,
+      'title':
+      nameController.text
+          .trim(),
+
+      'location':
+      locationController
+          .text
+          .trim(),
+
+      'description':
+      descController.text
+          .trim(),
+
+      'status':
+      status,
 
       'kursi':
       int.tryParse(
           kursiController.text) ??
           0,
+
+      'approvalStatus':
+      'pending',
     });
 
-    ScaffoldMessenger.of(
-        context)
-        .showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Tempat berhasil diupdate',
-        ),
-      ),
-    );
+    if (mounted) {
 
-    Navigator.pop(context);
+      ScaffoldMessenger.of(
+          context)
+          .showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Tempat berhasil diupdate & menunggu approval admin',
+          ),
+        ),
+      );
+
+      Navigator.pop(
+          context);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+      BuildContext context) {
 
     return Scaffold(
       appBar: AppBar(
-        title:
-        const Text(
-            'Edit Tempat'),
+        title: const Text(
+          'Edit Tempat',
+        ),
       ),
 
-      body: Padding(
+      body:
+      SingleChildScrollView(
         padding:
         const EdgeInsets.all(
-            25),
+            20),
 
         child: Column(
-          crossAxisAlignment:
-          CrossAxisAlignment
-              .start,
           children: [
 
-            const Text(
-              'Status Tempat',
-              style: TextStyle(
-                fontWeight:
-                FontWeight.bold,
+            TextField(
+              controller:
+              nameController,
+              decoration:
+              const InputDecoration(
+                labelText:
+                'Nama Tempat',
               ),
             ),
 
             const SizedBox(
-                height: 10),
+                height: 15),
+
+            TextField(
+              controller:
+              locationController,
+              decoration:
+              const InputDecoration(
+                labelText:
+                'Lokasi',
+              ),
+            ),
+
+            const SizedBox(
+                height: 15),
+
+            TextField(
+              controller:
+              descController,
+              maxLines: 3,
+              decoration:
+              const InputDecoration(
+                labelText:
+                'Deskripsi',
+              ),
+            ),
+
+            const SizedBox(
+                height: 15),
 
             DropdownButtonFormField(
-              value: status,
+              value:
+              status,
               items: const [
 
                 DropdownMenuItem(
-                  value: 'open',
+                  value:
+                  'open',
                   child:
                   Text('Open'),
                 ),
 
                 DropdownMenuItem(
-                  value: 'close',
+                  value:
+                  'close',
                   child:
                   Text('Close'),
                 ),
               ],
-              onChanged: (v) {
+
+              onChanged:
+                  (v) {
+
                 setState(() {
                   status = v!;
                 });
@@ -122,52 +210,28 @@ class _EditPlaceScreenState
             ),
 
             const SizedBox(
-                height: 25),
-
-            const Text(
-              'Kursi Tersedia',
-              style: TextStyle(
-                fontWeight:
-                FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(
-                height: 10),
+                height: 15),
 
             TextField(
               controller:
               kursiController,
               keyboardType:
-              TextInputType
-                  .number,
+              TextInputType.number,
               decoration:
-              InputDecoration(
-                hintText:
-                'Jumlah kursi',
-                filled: true,
-                fillColor:
-                Colors.grey[100],
-                border:
-                OutlineInputBorder(
-                  borderRadius:
-                  BorderRadius.circular(
-                      12),
-                  borderSide:
-                  BorderSide.none,
-                ),
+              const InputDecoration(
+                labelText:
+                'Kursi',
               ),
             ),
 
             const SizedBox(
-                height: 35),
+                height: 30),
 
             ElevatedButton(
               onPressed:
               updatePlace,
               style:
-              ElevatedButton
-                  .styleFrom(
+              ElevatedButton.styleFrom(
                 backgroundColor:
                 const Color(
                     0xFF439435),
@@ -176,9 +240,10 @@ class _EditPlaceScreenState
                     double.infinity,
                     50),
               ),
+
               child:
               const Text(
-                'Update',
+                'Simpan',
                 style:
                 TextStyle(
                   color:

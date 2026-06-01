@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:studyroom_finder/Screen/manage_user_screen.dart';
+import 'package:studyroom_finder/Screen/admin_profile_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -12,6 +14,8 @@ class AdminScreen extends StatefulWidget {
 
 class _AdminScreenState
     extends State<AdminScreen> {
+
+  int currentIndex = 0;
 
   Future<void> approvePlace(
       String docId) async {
@@ -36,20 +40,6 @@ class _AdminScreenState
         .delete();
   }
 
-  Future<void> logout() async {
-
-    await FirebaseAuth.instance
-        .signOut();
-
-    if (mounted) {
-
-      Navigator.pushReplacementNamed(
-        context,
-        '/login',
-      );
-    }
-  }
-
   @override
   Widget build(
       BuildContext context) {
@@ -60,6 +50,68 @@ class _AdminScreenState
       child: Scaffold(
         backgroundColor:
         const Color(0xFFF8F9FA),
+
+        bottomNavigationBar:
+        BottomNavigationBar(
+          currentIndex:
+          currentIndex,
+
+          selectedItemColor:
+          const Color(
+              0xFF439435),
+
+          onTap:
+              (index) {
+
+            if (index == 1) {
+
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                  const ManageUserScreen(),
+                ),
+              );
+
+            } else if (index ==
+                2) {
+
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                  const AdminProfileScreen(),
+                ),
+              );
+            }
+          },
+
+          items: const [
+
+            BottomNavigationBarItem(
+              icon:
+              Icon(Icons.dashboard),
+              label:
+              'Dashboard',
+            ),
+
+            BottomNavigationBarItem(
+              icon:
+              Icon(Icons.people),
+              label:
+              'Users',
+            ),
+
+            BottomNavigationBarItem(
+              icon:
+              Icon(Icons.person),
+              label:
+              'Profile',
+            ),
+          ],
+        ),
 
         appBar: AppBar(
           backgroundColor:
@@ -73,19 +125,6 @@ class _AdminScreenState
               Colors.white,
             ),
           ),
-
-          actions: [
-
-            IconButton(
-              onPressed:
-              logout,
-              icon: const Icon(
-                Icons.logout,
-                color:
-                Colors.white,
-              ),
-            ),
-          ],
 
           bottom:
           const TabBar(

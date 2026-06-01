@@ -1,81 +1,240 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:studyroom_finder/Screen/home_user_screen.dart';
+import 'package:studyroom_finder/Screen/favorite_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<ProfileScreen> createState() =>
+      _ProfileScreenState();
+}
+
+class _ProfileScreenState
+    extends State<ProfileScreen> {
+
+  int currentIndex = 2;
+
+  Future<void> logout() async {
+
+    await FirebaseAuth.instance
+        .signOut();
+
+    if (mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/login',
+            (route) => false,
+      );
+    }
+  }
+
+  @override
+  Widget build(
+      BuildContext context) {
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor:
+      const Color(0xFFF8F9FA),
+
+      bottomNavigationBar:
+      BottomNavigationBar(
+        currentIndex:
+        currentIndex,
+
+        selectedItemColor:
+        const Color(
+            0xFF439435),
+
+        onTap:
+            (index) {
+
+          if (index == 0) {
+
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const HomeUserScreen(),
+              ),
+            );
+
+          } else if (index ==
+              1) {
+
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                const FavoriteScreen(),
+              ),
+            );
+          }
+        },
+
+        items: const [
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.home),
+            label:
+            'Home',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.favorite),
+            label:
+            'Favorite',
+          ),
+
+          BottomNavigationBarItem(
+            icon:
+            Icon(Icons.person),
+            label:
+            'Profile',
+          ),
+        ],
+      ),
+
       body: Column(
         children: [
-          // Header Hijau
+
           Container(
-            padding: const EdgeInsets.only(top: 50, left: 10, right: 25, bottom: 40),
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              color: Color(0xFF439435),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
+            padding:
+            const EdgeInsets.only(
+              top: 60,
+              left: 20,
+              right: 20,
+              bottom: 40,
+            ),
+            width:
+            double.infinity,
+
+            decoration:
+            const BoxDecoration(
+              color:
+              Color(0xFF439435),
+              borderRadius:
+              BorderRadius.only(
+                bottomLeft:
+                Radius.circular(30),
+                bottomRight:
+                Radius.circular(30),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+
+            child: const Column(
               children: [
-                // TOMBOL BACK (PASTIKAN BAGIAN INI ADA)
-                IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 24),
-                  onPressed: () {
-                    Navigator.pop(context); // Ini fungsinya untuk kembali
-                  },
+
+                CircleAvatar(
+                  radius:
+                  50,
+                  backgroundColor:
+                  Colors.white,
+                  child: Icon(
+                    Icons.person,
+                    size:
+                    55,
+                    color:
+                    Color(
+                        0xFF439435),
+                  ),
                 ),
-                const SizedBox(height: 5),
-                Center(
-                  child: Column(
-                    children: [
-                      const CircleAvatar(
-                        radius: 50,
-                        backgroundColor: Colors.white,
-                        child: Icon(Icons.person, size: 55, color: Color(0xFF439435)),
-                      ),
-                      const SizedBox(height: 15),
-                      const Text(
-                        'Indah',
-                        style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-                      ),
-                      const Text(
-                        'inda20353@gmail.com',
-                        style: TextStyle(color: Colors.white70, fontSize: 14),
-                      ),
-                    ],
+
+                SizedBox(
+                    height:
+                    15),
+
+                Text(
+                  'User Profile',
+                  style:
+                  TextStyle(
+                    color:
+                    Colors.white,
+                    fontSize:
+                    24,
+                    fontWeight:
+                    FontWeight.bold,
+                  ),
+                ),
+
+                SizedBox(
+                    height:
+                    5),
+
+                Text(
+                  'Kelola akun kamu',
+                  style:
+                  TextStyle(
+                    color:
+                    Colors.white70,
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 30),
+          const SizedBox(
+              height:
+              30),
 
-          // Menu List
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 25),
-              child: ListView(
-                children: [
-                  _buildMenuTile(Icons.person_outline, "Edit Profile"),
-                  _buildMenuTile(Icons.settings_outlined, "Settings"),
-                  _buildMenuTile(Icons.help_outline, "Help Center"),
-                  const Divider(height: 40),
+            child:
+            Padding(
+              padding:
+              const EdgeInsets.symmetric(
+                  horizontal:
+                  25),
 
-                  // Tombol Logout
+              child:
+              ListView(
+                children: [
+
+                  _buildMenuTile(
+                    Icons.person_outline,
+                    "Edit Profile",
+                  ),
+
+                  _buildMenuTile(
+                    Icons.settings_outlined,
+                    "Settings",
+                  ),
+
+                  _buildMenuTile(
+                    Icons.help_outline,
+                    "Help Center",
+                  ),
+
+                  const Divider(
+                      height:
+                      40),
+
                   ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.logout, color: Colors.red),
-                    title: const Text('Logout', style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
-                    onTap: () {
-                      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-                    },
+                    leading:
+                    const Icon(
+                      Icons.logout,
+                      color:
+                      Colors.red,
+                    ),
+
+                    title:
+                    const Text(
+                      'Logout',
+                      style:
+                      TextStyle(
+                        color:
+                        Colors.red,
+                        fontWeight:
+                        FontWeight.bold,
+                      ),
+                    ),
+
+                    onTap:
+                    logout,
                   ),
                 ],
               ),
@@ -86,12 +245,37 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuTile(IconData icon, String title) {
+  Widget _buildMenuTile(
+      IconData icon,
+      String title) {
+
     return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: Colors.grey[700]),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+      leading:
+      Icon(
+        icon,
+        color:
+        Colors.grey[700],
+      ),
+
+      title:
+      Text(
+        title,
+        style:
+        const TextStyle(
+          fontWeight:
+          FontWeight.w500,
+        ),
+      ),
+
+      trailing:
+      const Icon(
+        Icons.arrow_forward_ios,
+        size:
+        16,
+        color:
+        Colors.grey,
+      ),
+
       onTap: () {},
     );
   }
